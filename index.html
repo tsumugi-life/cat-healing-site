@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>整える暮らしと猫 - Minimal Cat Life</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500&family=Playfair+Display:italic,wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            background-color: #fdfbf9;
+            color: #4a4a4a;
+            scroll-behavior: smooth;
+        }
+        .serif {
+            font-family: 'Playfair Display', 'Noto Sans JP', serif;
+        }
+        .hero-bg {
+            background-color: #f5f2ed;
+            min-height: 85vh;
+        }
+        .fade-in {
+            animation: fadeIn 1.5s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .card {
+            background: white;
+            transition: all 0.4s ease;
+        }
+        .section-spacing {
+            padding: 120px 20px;
+        }
+        .habit-grid {
+            counter-reset: habit-counter;
+        }
+        .habit-item::before {
+            counter-increment: habit-counter;
+            content: counter(habit-counter, decimal-leading-zero);
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 1.5rem;
+            color: #d6d3d1;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+        /* Gallery Custom Styles */
+        .photo-frame {
+            background: white;
+            padding: 12px 12px 40px 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .photo-frame:hover {
+            transform: scale(1.03) rotate(1deg);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        .caption-overlay {
+            position: absolute;
+            bottom: 40px;
+            left: 12px;
+            right: 12px;
+            top: 12px;
+            background: rgba(255, 255, 255, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            padding: 20px;
+            border-radius: 4px;
+        }
+        .photo-frame:hover .caption-overlay {
+            opacity: 1;
+        }
+        .photo-tag {
+            position: absolute;
+            bottom: 10px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 0.7rem;
+            letter-spacing: 0.1em;
+            color: #a8a29e;
+        }
+
+        /* Message custom design */
+        .message-container {
+            border: 1px solid #f1f0ee;
+            border-radius: 30px;
+            background: white;
+            max-width: 540px;
+            margin: 0 auto;
+            padding: 50px 30px;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px -10px rgba(0,0,0,0.03);
+        }
+        #message {
+            font-family: 'Noto Sans JP', sans-serif;
+            font-weight: 300;
+            letter-spacing: 0.08em;
+            line-height: 1.8;
+            min-height: 4em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.4s ease;
+        }
+        .refresh-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #f5f2ed;
+            color: #8c8884;
+            padding: 12px 32px;
+            border-radius: 100px;
+            font-size: 11px;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            margin-top: 30px;
+            border: 1px solid transparent;
+            user-select: none;
+        }
+        .refresh-btn:hover {
+            background-color: #efede8;
+            color: #4a4a4a;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        .refresh-btn:active {
+            transform: translateY(0);
+        }
+        .refresh-btn svg {
+            margin-right: 8px;
+            transition: transform 0.6s ease;
+        }
+        .refresh-btn:hover svg {
+            transform: rotate(180deg);
+        }
+        .time-badge {
+            font-size: 10px;
+            letter-spacing: 0.2em;
+            color: #a8a29e;
+            text-transform: uppercase;
+            border: 1px solid #f1f0ee;
+            padding: 4px 14px;
+            border-radius: 100px;
+            display: inline-block;
+            margin-bottom: 24px;
+        }
+
+        /* Diagnostic Quiz Styles */
+        .quiz-option-btn {
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+        .quiz-option-btn:hover {
+            background-color: #eee9e2 !important;
+            transform: translateX(5px);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="fixed w-full z-50 bg-white/80 backdrop-blur-md border-b border-stone-100">
+        <div class="max-w-6xl mx-auto px-6 py-4 flex justify-between items-center">
+            <h1 class="text-xl tracking-widest font-light serif italic">Neko & Lifestyle</h1>
+            <nav class="hidden md:flex space-x-8 text-sm tracking-widest uppercase">
+                <a href="#about" class="hover:text-stone-400 transition">About</a>
+                <a href="#daily" class="hover:text-stone-400 transition">Rhythm</a>
+                <a href="#quiz" class="hover:text-stone-400 transition">Quiz</a>
+                <a href="#habit" class="hover:text-stone-400 transition">10 Habits</a>
+                <a href="#gallery" class="hover:text-stone-400 transition">Gallery</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero-bg flex flex-col justify-center items-center text-center px-6 pt-20">
+        <div class="max-w-4xl fade-in">
+            <div class="mb-12 overflow-hidden rounded-2xl shadow-sm">
+                <img src="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&q=80&w=1200" 
+                     alt="窓辺でくつろぐ猫" 
+                     class="w-full h-[500px] object-cover hover:scale-105 transition duration-1000"
+                     onerror="this.src='https://images.unsplash.com/photo-1495360010541-f48722b34f7d?auto=format&fit=crop&q=80&w=1200'">
+            </div>
+            <h2 class="text-3xl md:text-4xl font-light mb-6 tracking-widest">整える暮らしと、猫。</h2>
+            <p class="text-stone-500 max-w-lg mx-auto leading-relaxed font-light">
+                静かな部屋、差し込む光、そして傍らに眠る猫。<br>
+                時計を見ず、猫の呼吸に合わせて一日を紡ぐこと。
+            </p>
+        </div>
+    </section>
+
+    <!-- Today's Message Section -->
+    <div class="bg-white py-24 px-6 text-center">
+        <div class="message-container">
+            <div id="time-label" class="time-badge">Current Rhythm</div>
+            <h3 class="text-xs tracking-[0.4em] text-stone-300 uppercase mb-8 block">Today's Message</h3>
+            <div id="message" class="text-stone-600 text-lg"></div>
+            
+            <div class="refresh-btn" onclick="updateMessage()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 2v6h-6"></path>
+                    <path d="M3 12a9 9 0 0 1 15-6.7L21 8"></path>
+                    <path d="M3 22v-6h6"></path>
+                    <path d="M21 12a9 9 0 0 1-15 6.7L3 16"></path>
+                </svg>
+                <span>メッセージを更新する</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Concept / Appeal -->
+    <section id="about" class="section-spacing max-w-4xl mx-auto text-center">
+        <span class="text-xs tracking-[0.3em] text-stone-400 uppercase mb-4 block">Concept</span>
+        <h3 class="text-2xl font-light mb-12 tracking-widest">猫が教えてくれること</h3>
+        <div class="grid md:grid-cols-2 gap-12 px-6 text-left">
+            <div>
+                <h4 class="text-lg mb-4 font-medium border-l-2 border-stone-200 pl-4">究極の癒し</h4>
+                <p class="text-stone-500 leading-relaxed font-light text-sm">
+                    ただそこに居るだけで、空間のトゲが抜けていく。猫の柔らかな存在感は、忙しすぎる私たちの足を止め、深い呼吸を思い出させてくれます。
+                </p>
+            </div>
+            <div>
+                <h4 class="text-lg mb-4 font-medium border-l-2 border-stone-200 pl-4">安心感の循環</h4>
+                <p class="text-stone-500 leading-relaxed font-light text-sm">
+                    猫が安心して眠れる環境を整えることは、自分自身の生活を慈しむこと。互いに信頼し合う時間は、何にも代えがたい心の余白です。
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Daily Rhythm -->
+    <section id="daily" class="bg-stone-50 section-spacing">
+        <div class="max-w-6xl mx-auto px-6">
+            <span class="text-xs tracking-[0.3em] text-stone-400 uppercase mb-4 block text-center">Rhythm</span>
+            <h3 class="text-2xl font-light mb-16 tracking-widest text-center">猫と光のゆらぎ</h3>
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Morning -->
+                <div class="card p-10 rounded-lg shadow-sm">
+                    <div class="serif italic text-2xl mb-6 text-stone-300">Awakening</div>
+                    <h4 class="text-lg font-medium mb-4">朝：光が部屋を満たしたら</h4>
+                    <p class="text-stone-500 text-sm leading-loose">
+                        カーテンの隙間から差し込む光が床に届くころ。柔らかい足音と小さな鼻先が、新しい一日の始まりを優しく教えてくれます。
+                    </p>
+                </div>
+                <!-- Afternoon -->
+                <div class="card p-10 rounded-lg shadow-sm">
+                    <div class="serif italic text-2xl mb-6 text-stone-300">Daylight</div>
+                    <h4 class="text-lg font-medium mb-4">昼：陽だまりが動くままに</h4>
+                    <p class="text-stone-500 text-sm leading-loose">
+                        家の中で一番暖かい場所を猫が選ぶ時間。移ろいゆく陽光を追いかけて、私たちも少しだけ肩の力を抜いて休みます。
+                    </p>
+                </div>
+                <!-- Night -->
+                <div class="card p-10 rounded-lg shadow-sm">
+                    <div class="serif italic text-2xl mb-6 text-stone-300">Stillness</div>
+                    <h4 class="text-lg font-medium mb-4">夜：静寂が降りてきたら</h4>
+                    <p class="text-stone-500 text-sm leading-loose">
+                        部屋の明かりを落とし、小さなランプを灯す。言葉のない対話と喉を鳴らす音が、今日一日のすべてを肯定してくれます。
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diagnostic Corner -->
+    <section id="quiz" class="py-24 px-6 bg-white border-b border-stone-50">
+        <div class="max-w-3xl mx-auto text-center">
+            <span class="text-xs tracking-[0.3em] text-stone-400 uppercase mb-4 block">Interactive</span>
+            <h2 class="text-2xl font-light mb-4 tracking-widest">今日はどの猫タイプ？</h2>
+            <p class="text-stone-400 text-sm mb-12 font-light">3つの質問に答えて、今日のあなたに近い猫タイプを見つけましょう</p>
+
+            <!-- Quiz Box -->
+            <div id="quiz-box" class="bg-[#fffaf6] p-10 rounded-[32px] shadow-sm border border-stone-100">
+                <h3 id="question" class="text-xl font-light mb-8 text-stone-700"></h3>
+                <div id="answers" class="flex flex-col gap-3">
+                    <!-- Answer buttons will be injected here -->
+                </div>
+            </div>
+
+            <!-- Result Box -->
+            <div id="result-box" class="hidden bg-[#fffaf6] p-10 rounded-[32px] shadow-sm border border-stone-100 fade-in">
+                <span class="text-[10px] tracking-[0.2em] text-stone-400 uppercase mb-4 block">Diagnostic Result</span>
+                <h3 id="result-title" class="text-2xl font-medium text-stone-700 mb-6 tracking-wide"></h3>
+                <p id="result-text" class="text-stone-500 leading-relaxed font-light mb-10 text-sm px-4 md:px-12"></p>
+                <button onclick="restartQuiz()" class="text-xs tracking-widest uppercase py-3 px-8 rounded-full border border-stone-200 text-stone-500 hover:bg-white hover:text-stone-800 transition shadow-sm">
+                    もう一度診断する
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 10 Habits -->
+    <section id="habit" class="section-spacing max-w-5xl mx-auto px-6">
+        <div class="text-center mb-16">
+            <span class="text-xs tracking-[0.3em] text-stone-400 uppercase mb-4 block">10 Habits</span>
+            <h3 class="text-2xl font-light tracking-widest">猫と整える10の習慣</h3>
+            <p class="text-stone-400 text-sm mt-4 font-light">日々の暮らしに、小さな余白を。</p>
+        </div>
+        
+        <div class="grid md:grid-cols-2 gap-x-16 gap-y-12 habit-grid">
+            <div class="habit-item">
+                <h4 class="font-medium mb-2">床をフラットに保つ</h4>
+                <p class="text-stone-500 text-sm leading-relaxed font-light">猫が自由に走り回れる広さは、私たちの心の開放感に繋がります。</p>
+            </div>
+            <div class="habit-item">
+                <h4 class="font-medium mb-2">リネンのしわを伸ばす</h4>
+                <p class="text-stone-500 text-sm leading-relaxed font-light">整ったシーツの上に猫が飛び乗る瞬間。それが最高の景色になります。</p>
+            </div>
+            <div class="habit-item">
+                <h4 class="font-medium mb-2">朝一番に窓を開ける</h4>
+                <p class="text-stone-500 text-sm leading-relaxed font-light">新鮮な空気と一緒に、猫が外の匂いを楽しむ。家の中に季節を取り込みます。</p>
+            </div>
+            <div class="habit-item">
+                <h4 class="font-medium mb-2">デジタルデバイスを手放す</h4>
+                <p class="text-stone-500 text-sm leading-relaxed font-light">スマホを見る時間を、猫の背中を撫でる時間へ。視線が合う時間を大切に。</p>
+            </div>
+            <div class="habit-item">
+                <h4 class="font-medium mb-2">器を清潔に磨く</h4>
+                <p class="text-stone-500 text-sm leading-relaxed font-light">猫の食事の器を丁寧に洗う。それは自分自身の食事を大切にすることの始まり。</p>
+            </div>
+            <div class="habit-item">
+                <h4 class="font-medium mb-2">ブラッシングで心を整える</h4>
+                <p class="text-stone-500 text-sm leading-relaxed font-light">毛並みを整える一定のリズム。猫の満足そうな顔が、自分の苛立ちを消してくれます。</p>
+            </div>
+            <div class="habit-item">
+                <h4 class="font-medium mb-2">光の通り道を作る</h4>
+                <p class="text-stone-500 text-sm leading-relaxed font-light">窓辺に余計なものを置かない。猫が日光を浴びるための、贅沢な余白を。</p>
+            </div>
+            <div class="habit-item">
+                <h4 class="font-medium mb-2">お気に入りのお香を焚く</h4>
+                <p class="text-stone-500 text-sm leading-relaxed font-light">（猫に安全な香りを）ほんの少しだけ。心地よい香りは、空間の気流を整えます。</p>
+            </div>
+            <div class="habit-item">
+                <h4 class="font-medium mb-2">足音を優しくする</h4>
+                <p class="text-stone-500 text-sm leading-relaxed font-light">家の中をゆったり歩く。猫を驚かせない所作は、暮らしを優雅に変えてくれます。</p>
+            </div>
+            <div class="habit-item">
+                <h4 class="font-medium mb-2">眠る前の感謝を伝える</h4>
+                <p class="text-stone-500 text-sm leading-relaxed font-light">今日も隣にいてくれたことに感謝して。穏やかな気持ちで一日を閉じます。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Upgraded Gallery -->
+    <section id="gallery" class="bg-stone-50 section-spacing overflow-hidden">
+        <div class="max-w-6xl mx-auto px-6">
+            <span class="text-xs tracking-[0.3em] text-stone-400 uppercase mb-4 block text-center">Gallery</span>
+            <h3 class="text-2xl font-light mb-16 tracking-widest text-center">日々の断片、ときどきユーモア。</h3>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
+                <div class="photo-frame">
+                    <img src="https://images.unsplash.com/photo-1511044568932-338cba0ad803?auto=format&fit=crop&q=80&w=400" class="w-full aspect-square object-cover" alt="Cat 1">
+                    <div class="caption-overlay">
+                        <p class="text-stone-600 text-sm leading-relaxed font-light italic">「あ、そこ僕の席ですけど。まぁ座ってもいいですよ、僕の上に。」</p>
+                    </div>
+                    <div class="photo-tag serif italic">Master of Seat</div>
+                </div>
+                <div class="photo-frame">
+                    <img src="https://images.unsplash.com/photo-1548247416-ec66f4900b2e?auto=format&fit=crop&q=80&w=400" class="w-full aspect-square object-cover" alt="Cat 2">
+                    <div class="caption-overlay">
+                        <p class="text-stone-600 text-sm leading-relaxed font-light italic">「窓の外に巨大な猫じゃらし（木）を発見しました。報告は以上です。」</p>
+                    </div>
+                    <div class="photo-tag serif italic">Investigation</div>
+                </div>
+                <div class="photo-frame">
+                    <img src="https://images.unsplash.com/photo-1533738363-b7f9aef128ce?auto=format&fit=crop&q=80&w=400" class="w-full aspect-square object-cover" alt="Cat 3">
+                    <div class="caption-overlay">
+                        <p class="text-stone-600 text-sm leading-relaxed font-light italic">「サングラス？いや、僕は常にクールですから必要ないですよ。」</p>
+                    </div>
+                    <div class="photo-tag serif italic">Too Cool</div>
+                </div>
+                <div class="photo-frame">
+                    <img src="https://images.unsplash.com/photo-1574158622682-e40e69881006?auto=format&fit=crop&q=80&w=400" class="w-full aspect-square object-cover" alt="Cat 4">
+                    <div class="caption-overlay">
+                        <p class="text-stone-600 text-sm leading-relaxed font-light italic">「野生を忘れたわけじゃないんです。ちょっと休憩が長引いてるだけ。」</p>
+                    </div>
+                    <div class="photo-tag serif italic">Extended Nap</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer Links Section -->
+    <section class="py-24 px-6 bg-white text-center border-t border-stone-50">
+        <div class="max-w-2xl mx-auto">
+            <h2 class="text-xl font-light text-stone-600 mb-8 tracking-widest">そっと置いておきます</h2>
+
+            <p class="text-stone-400 text-sm leading-loose mb-12 font-light">
+                もう少し整えたいときに、<br>
+                わたしが実際にやってきたことをまとめています。<br><br>
+                無理に読まなくて大丈夫。<br>
+                必要なときに、思い出してもらえたら嬉しいです。
+            </p>
+
+            <div class="flex flex-col gap-4 items-center">
+                <a href="https://xs521252.xsrv.jp/energy-day-balance/" 
+                   target="_blank" 
+                   class="text-xs tracking-widest text-stone-500 bg-[#f5f2ed] hover:bg-[#efede8] py-4 px-10 rounded-full transition-all duration-300 w-full max-w-sm">
+                    やめてよかったことを、まとめておきます
+                </a>
+
+                <a href="https://xs521252.xsrv.jp/recovery-pace/" 
+                   target="_blank" 
+                   class="text-xs tracking-widest text-stone-500 bg-[#f5f2ed] hover:bg-[#efede8] py-4 px-10 rounded-full transition-all duration-300 w-full max-w-sm">
+                    生活を崩さないために、決めていたこと
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-12 bg-white border-t border-stone-50 text-center">
+        <p class="text-xs tracking-widest text-stone-300 font-light italic serif mb-4">Slow steps, soft paws.</p>
+        <p class="text-[10px] tracking-widest text-stone-400">&copy; 2024 Neko & Lifestyle. All rights reserved.</p>
+    </footer>
+
+    <script>
+        const morning = [
+            "おはよう、ゆっくり始めよう",
+            "今日も新しい朝がきたね",
+            "深呼吸してから動こう",
+            "焦らなくていいよ",
+            "まずは一口のお水から",
+            "猫みたいにのびをしてみて",
+            "静かな朝を大切に",
+            "何も決めなくてもいい朝",
+            "少しずつで大丈夫",
+            "今日は軽くスタートでいい"
+        ];
+
+        const day = [
+            "無理しすぎてない？",
+            "少し肩の力を抜こう",
+            "ここで一回休憩しよう",
+            "ちゃんとやれてるよ",
+            "ゆっくりでも進んでる",
+            "猫みたいにひなたぼっこ気分で",
+            "今のままで大丈夫",
+            "完璧じゃなくていい",
+            "少し目を閉じてみて",
+            "休むのも大事な仕事",
+            "焦らなくていいよ",
+            "一つできたら十分",
+            "がんばりすぎなくていい",
+            "自分を急かさないで",
+            "今日はこれくらいでいい"
+        ];
+
+        const night = [
+            "今日もおつかれさま",
+            "よくがんばったね",
+            "何もできなくても大丈夫",
+            "ゆっくり休もう",
+            "明日はまた明日",
+            "安心して眠っていいよ",
+            "今日はここまでで十分",
+            "自分を責めなくていい",
+            "温かいもの飲んでね",
+            "静かな夜を過ごそう",
+            "ちゃんと一日終えたね",
+            "何も持ち越さなくていい",
+            "今日は手放していい日",
+            "眠る準備をしよう",
+            "あなたはそのままでいい",
+            "よくここまで来たね",
+            "大丈夫、ちゃんと進んでる",
+            "安心していいよ",
+            "おやすみ、また明日",
+            "今日も生きててえらい"
+        ];
+
+        function updateMessage() {
+            const hour = new Date().getHours();
+            let messages;
+            let label = "";
+
+            if (hour >= 5 && hour < 12) {
+                messages = morning;
+                label = "Morning Rhythm";
+            } else if (hour >= 12 && hour < 18) {
+                messages = day;
+                label = "Daylight Pause";
+            } else {
+                messages = night;
+                label = "Night Stillness";
+            }
+
+            const random = Math.floor(Math.random() * messages.length);
+            const messageElement = document.getElementById("message");
+            const labelElement = document.getElementById("time-label");
+            
+            messageElement.style.opacity = 0;
+            
+            setTimeout(() => {
+                messageElement.textContent = messages[random];
+                labelElement.textContent = label;
+                messageElement.style.opacity = 1;
+            }, 400);
+        }
+
+        /* Diagnostic Quiz Logic */
+        const questions = [
+          {
+            question: "Q1. 今日の気分は？",
+            answers: [
+              { text: "のんびりしたい", type: "sun" },
+              { text: "少し疲れてる", type: "sleep" },
+              { text: "前向きに動きたい", type: "stretch" },
+              { text: "誰かに寄り添いたい", type: "gentle" }
+            ]
+          },
+          {
+            question: "Q2. 今ほしい時間は？",
+            answers: [
+              { text: "日なたでぼーっとする時間", type: "sun" },
+              { text: "ぐっすり休む時間", type: "sleep" },
+              { text: "体をのばす時間", type: "stretch" },
+              { text: "静かに安心する時間", type: "gentle" }
+            ]
+          },
+          {
+            question: "Q3. 理想の過ごし方は？",
+            answers: [
+              { text: "窓辺でのんびり", type: "sun" },
+              { text: "毛布でごろごろ", type: "sleep" },
+              { text: "散歩して深呼吸", type: "stretch" },
+              { text: "大切な人や猫と静かに過ごす", type: "gentle" }
+            ]
+          }
+        ];
+
+        const results = {
+          sun: {
+            title: "ひなたぼっこ猫",
+            text: "光の中で、無理せず整えるタイプ。今日は急がず、あたたかいものややさしい光の中で過ごすと心が落ち着きます。"
+          },
+          sleep: {
+            title: "おひるね猫",
+            text: "がんばるより、まず休むことが大切な日。今日は安心して力を抜いていい日です。少し眠るような気持ちで、ゆるく過ごしてみましょう。"
+          },
+          stretch: {
+            title: "のびのび猫",
+            text: "少し動くことで整っていくタイプ。深呼吸して、肩や背中をのばしてみると、気持ちも前を向きやすくなります。"
+          },
+          gentle: {
+            title: "そっと寄りそう猫",
+            text: "やさしさや安心で整うタイプ。今日はひとりで抱えず、落ち着く人や空間の近くで過ごすことで心がやわらぎます。"
+          }
+        };
+
+        let currentQuestion = 0;
+        let scores = { sun: 0, sleep: 0, stretch: 0, gentle: 0 };
+
+        function showQuestion() {
+            const quizBox = document.getElementById("quiz-box");
+            if (!quizBox) return;
+            quizBox.style.opacity = 0;
+            
+            setTimeout(() => {
+                const questionEl = document.getElementById("question");
+                const answersEl = document.getElementById("answers");
+
+                questionEl.textContent = questions[currentQuestion].question;
+                answersEl.innerHTML = "";
+
+                questions[currentQuestion].answers.forEach(answer => {
+                    const button = document.createElement("button");
+                    button.textContent = answer.text;
+                    button.className = "quiz-option-btn py-4 px-6 rounded-full bg-[#f3ede7] text-stone-600 text-sm tracking-wide text-left";
+                    button.onclick = () => selectAnswer(answer.type);
+                    answersEl.appendChild(button);
+                });
+                
+                quizBox.style.transition = "opacity 0.5s ease";
+                quizBox.style.opacity = 1;
+            }, 300);
+        }
+
+        function selectAnswer(type) {
+            scores[type]++;
+            currentQuestion++;
+
+            if (currentQuestion < questions.length) {
+                showQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            const quizBox = document.getElementById("quiz-box");
+            const resultBox = document.getElementById("result-box");
+            
+            quizBox.classList.add("hidden");
+            resultBox.classList.remove("hidden");
+
+            let topType = Object.keys(scores).reduce((a, b) => scores[a] >= scores[b] ? a : b);
+
+            document.getElementById("result-title").textContent = `あなたは『${results[topType].title}』タイプ`;
+            document.getElementById("result-text").textContent = results[topType].text;
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            scores = { sun: 0, sleep: 0, stretch: 0, gentle: 0 };
+            document.getElementById("quiz-box").classList.remove("hidden");
+            document.getElementById("result-box").classList.add("hidden");
+            showQuestion();
+        }
+
+        window.onload = () => {
+            updateMessage();
+            showQuestion();
+        };
+    </script>
+
+</body>
+</html>
